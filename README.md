@@ -58,7 +58,7 @@ This project is designed as a **learning resource** for developers exploring Spr
 | **Vector Store** | PGVector (PostgreSQL extension) | Stores and queries document embeddings |
 | **Document Parsing** | Apache Tika | Extracts text from PDFs, DOCX, TXT, etc. |
 | **Frontend** | React 19 + Vite + React Router | SPA with modular dark-themed UI |
-| **Infrastructure** | Docker Compose | Orchestrates Ollama, PGVector, and frontend |
+| **Infrastructure** | Docker Compose (Spring Boot managed) | Auto-started by Spring Boot on app launch |
 
 ---
 
@@ -180,14 +180,21 @@ public void process(String jobId, byte[][] fileBytes, String[] fileNames, Map<St
 </dependency>
 ```
 
-Spring Boot automatically detects `compose.yaml`, starts the Docker services (Ollama, PGVector), and configures the datasource connection — zero manual wiring.
+This is one of the most powerful features in this project. You **don't need to run `docker compose up` manually**. When you start the Spring Boot application with `./mvnw spring-boot:run`, Spring Boot:
+
+1. Detects `compose.yaml` in the project root
+2. Automatically runs `docker compose up` to start Ollama and PGVector
+3. Reads the container connection details (ports, credentials)
+4. Auto-configures the datasource, vector store, and Ollama base URL
+
+When the application shuts down, it also stops the Docker containers. This means the entire infrastructure lifecycle is managed by Spring Boot — zero manual Docker commands needed for development.
 
 ---
 
 ## Project Structure
 
 ```
-├── compose.yaml                          # Docker Compose for Ollama, PGVector, Frontend
+├── compose.yaml                          # Auto-started by Spring Boot on app launch
 ├── pom.xml                               # Maven dependencies (Spring AI 2.0, Tika, PGVector)
 ├── src/main/java/ai/assistant/bot/
 │   ├── BotApplication.java               # Spring Boot entry point
@@ -248,10 +255,13 @@ cd ContextAI-SpringAI
 ```
 
 This automatically:
-- Starts Ollama and PGVector via Docker Compose
+- Detects `compose.yaml` and runs `docker compose up` (Ollama + PGVector)
+- Auto-configures datasource and Ollama connections from the running containers
 - Downloads `llama3.2:1b` model if missing
 - Creates the vector store schema in PostgreSQL
 - Starts the API server on `http://localhost:8080`
+
+> **Note:** You don't need to run `docker compose up` separately. Spring Boot manages the entire Docker lifecycle.
 
 ### 3. Start the frontend (development)
 
@@ -263,13 +273,13 @@ npm run dev
 
 Frontend runs at `http://localhost:5173` with API calls proxied to the backend.
 
-### 4. Or run everything with Docker Compose
+### 4. Or build the frontend Docker image separately
 
 ```bash
-docker compose up --build
+docker compose up --build frontend
 ```
 
-Frontend available at `http://localhost:3000`.
+Frontend available at `http://localhost:3000`. Note that the backend already manages Ollama and PGVector containers via Spring Boot Docker Compose integration — this command is only needed if you want to run the frontend in a container instead of using `npm run dev`.
 
 ---
 
@@ -350,7 +360,7 @@ spring.servlet.multipart.max-request-size=50MB
 3. **`@Async` needs separate beans** — Spring's proxy-based AOP doesn't intercept self-invocations. Always put `@Async` methods in a different `@Component`.
 4. **Chunk size matters** — Too large and retrieval returns irrelevant context; too small and you lose semantic meaning.
 5. **Small models need simple prompts** — `llama3.2:1b` can't follow complex multi-rule system prompts. Keep instructions short and direct.
-6. **Docker Compose integration** — Spring Boot auto-detects `compose.yaml` and wires service connections automatically.
+6. **Docker Compose integration** — Spring Boot auto-detects `compose.yaml`, starts the containers on app launch, auto-configures connections, and stops them on shutdown. No manual `docker compose up` needed.
 
 ---
 
