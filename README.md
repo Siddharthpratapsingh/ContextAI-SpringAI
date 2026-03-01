@@ -53,7 +53,7 @@ This project is designed as a **learning resource** for developers exploring Spr
 | Layer | Technology | Purpose |
 |-------|-----------|---------|
 | **Backend** | Spring Boot 4.0 + Spring AI 2.0 | REST API, AI orchestration |
-| **LLM** | Ollama (llama3.2:1b) | Local inference, no API keys needed |
+| **LLM** | Ollama (any model) | Local inference, no API keys needed. Default: `llama3.2:1b` |
 | **Embeddings** | Ollama (nomic-embed-text) | Document embedding for similarity search |
 | **Vector Store** | PGVector (PostgreSQL extension) | Stores and queries document embeddings |
 | **Document Parsing** | Apache Tika | Extracts text from PDFs, DOCX, TXT, etc. |
@@ -146,7 +146,14 @@ spring.ai.ollama.chat.options.temperature=0.1
 spring.ai.ollama.init.pull-model-strategy=when_missing
 ```
 
-- **`pull-model-strategy=when_missing`** — Automatically downloads the model on first run.
+- **`model`** — Any model available on [Ollama's model library](https://ollama.com/library) works. Just change the value:
+  - `llama3.2:1b` — Lightweight, fast on CPU (~4s responses)
+  - `llama3.2:3b` — Better quality, still runs on most machines
+  - `llama3.1:8b` — High quality, needs ~8GB RAM
+  - `mistral:7b` — Strong general-purpose alternative
+  - `gemma2:9b` — Google's model, good at instruction following
+  - `phi3:mini` — Microsoft's compact model
+- **`pull-model-strategy=when_missing`** — Automatically downloads the chosen model on first run.
 - **`num-ctx=2048`** — Context window size (tokens). Larger = can process more context but slower.
 - **`temperature=0.1`** — Low temperature for factual, grounded answers (less creative, more accurate).
 
@@ -302,10 +309,10 @@ curl -X POST http://localhost:8080/api/chat \
 All configuration lives in `src/main/resources/application.properties`:
 
 ```properties
-# Ollama
+# Ollama — swap the model to any from https://ollama.com/library
 spring.ai.ollama.base-url=http://localhost:11434
-spring.ai.ollama.chat.options.model=llama3.2:1b
-spring.ai.ollama.chat.options.num-ctx=2048        # Context window (tokens)
+spring.ai.ollama.chat.options.model=llama3.2:1b    # Try: llama3.1:8b, mistral:7b, gemma2:9b
+spring.ai.ollama.chat.options.num-ctx=2048         # Context window (tokens)
 spring.ai.ollama.chat.options.temperature=0.1      # Lower = more factual
 
 # Vector Store
@@ -339,7 +346,7 @@ spring.servlet.multipart.max-request-size=50MB
 ## Key Learnings
 
 1. **Spring AI makes RAG simple** — `QuestionAnswerAdvisor` handles the entire retrieve-augment-generate pipeline in one line.
-2. **Ollama runs locally** — No API keys, no cloud costs, full privacy. Trade off is slower inference on CPU.
+2. **Ollama runs locally** — No API keys, no cloud costs, full privacy. Swap models by changing one property (`spring.ai.ollama.chat.options.model`). Browse available models at [ollama.com/library](https://ollama.com/library).
 3. **`@Async` needs separate beans** — Spring's proxy-based AOP doesn't intercept self-invocations. Always put `@Async` methods in a different `@Component`.
 4. **Chunk size matters** — Too large and retrieval returns irrelevant context; too small and you lose semantic meaning.
 5. **Small models need simple prompts** — `llama3.2:1b` can't follow complex multi-rule system prompts. Keep instructions short and direct.
