@@ -1,0 +1,16 @@
+.page {
+  width: min(800px, 100%);
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3rem);
+}
+
+.heading {
+  margin: 0 0 0.3rem;
+  font-size: 2rem;
+  color: #f0f3ff;
+}
+
+.sub {
+  margin: 0 0 2rem;
+  color: #9aa2c6;
+}

@@ -1,0 +1,37 @@
+.page {
+  width: min(800px, 100%);
+  margin: 0 auto;
+  padding: clamp(2rem, 5vw, 4rem) clamp(1.5rem, 4vw, 3rem);
+}
+
+.heading {
+  margin: 0 0 0.3rem;
+  font-size: 2rem;
+  color: #f0f3ff;
+}
+
+.sub {
+  margin: 0 0 2rem;
+  color: #9aa2c6;
+}
+
+.statusBanner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 1.5rem;
+}
+
+.statusLabel {
+  color: #8e99c3;
+  font-size: 0.85rem;
+}
+
+.statusValue {
+  font-weight: 700;
+  color: #c4cbff;
+}

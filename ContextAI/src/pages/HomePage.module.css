@@ -1,0 +1,63 @@
+.page {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) 1fr;
+  gap: clamp(2rem, 4vw, 3.5rem);
+  padding: clamp(2rem, 6vw, 4rem);
+}
+
+.description {
+  color: #e5e9ff;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: clamp(2rem, 4vw, 3rem);
+  line-height: 1.7;
+}
+
+.tag {
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  font-size: 0.75rem;
+  color: #a8b2e8;
+  margin-bottom: 0.75rem;
+}
+
+.description h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+}
+
+.description ul {
+  margin: 1.5rem 0;
+  padding-left: 1.25rem;
+  color: #c3caf0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.actions a {
+  text-decoration: none;
+  font-weight: 600;
+  padding: 0.85rem 1.5rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7b7bff, #9f66ff);
+  color: #fff;
+}
+
+.secondaryLink {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+@media (max-width: 960px) {
+  .page {
+    grid-template-columns: 1fr;
+  }
+}
